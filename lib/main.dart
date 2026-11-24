@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
+import 'data/artisan_repository.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final repo = ArtisanRepository();
+  final liste = await repo.chargerArtisans();
+  debugPrint('Artisans chargés : ${liste.length}');
+  final plombiers = await repo.rechercher(metier: 'plombier', ville: 'El Jadida');
+  debugPrint('Plombiers à El Jadida : ${plombiers.length}');
   runApp(const MyApp());
 }
 
