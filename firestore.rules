@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function connecte() {
+      return request.auth != null;
+    }
+
+    function estAdmin() {
+      return connecte() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Artisans : tout client connecté lit, seul un admin ajoute ou modifie
+    match /artisans/{artisanId} {
+      allow read: if connecte();
+      allow create, update, delete: if estAdmin();
+
+      // Avis : un seul par client (le document porte son uid), note de 1 à 5
+      match /avis/{uid} {
+        allow read: if connecte();
+        allow create, update: if connecte()
+          && request.auth.uid == uid
+          && request.resource.data.uid == uid
+          && request.resource.data.note is int
+          && request.resource.data.note >= 1
+          && request.resource.data.note <= 5;
+        allow delete: if connecte() && (request.auth.uid == uid || estAdmin());
+      }
+    }
+
+    // Comptes : chacun ne voit que le sien, et ne peut pas changer son rôle
+    match /users/{uid} {
+      allow read: if connecte() && (request.auth.uid == uid || estAdmin());
+      allow create: if connecte() && request.auth.uid == uid
+        && request.resource.data.role == 'client';
+      allow update: if connecte() && request.auth.uid == uid
+        && request.resource.data.role == resource.data.role;
+      allow delete: if false;
+
+      // Favoris : privés
+      match /favoris/{artisanId} {
+        allow read, write: if connecte() && request.auth.uid == uid;
+      }
+    }
+  }
+}
