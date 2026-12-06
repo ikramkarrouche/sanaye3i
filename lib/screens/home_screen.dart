@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../data/artisan_repository.dart';
+import '../services/auth_service.dart';
+import 'admin_ajout_artisan_screen.dart';
 import 'artisan_list_screen.dart';
+import 'favoris_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -12,10 +15,10 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _repo = ArtisanRepository();
   final _controller = TextEditingController();
+  late final Future<bool> _estAdmin;
   List<String> _villes = [];
   String? _villeChoisie;
 
-  // Chaque catégorie : (nom du métier tel qu'il est écrit dans le JSON, icône)
   static const _categories = <(String, IconData)>[
     ('Plombier', Icons.plumbing),
     ('Électricien', Icons.electrical_services),
@@ -30,7 +33,12 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _repo.villes().then((v) => setState(() => _villes = v));
+    _estAdmin = AuthService.estAdmin();
+    _repo.villes().then((v) {
+      if (mounted) setState(() => _villes = v);
+    }).catchError((e) {
+      debugPrint('Erreur de chargement des villes : $e');
+    });
   }
 
   @override
@@ -39,22 +47,46 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  void _ouvrir(Widget ecran) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => ecran));
+  }
+
   void _ouvrirListe({String? metier}) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ArtisanListScreen(
-          metier: metier ?? _controller.text.trim(),
-          ville: _villeChoisie,
-        ),
-      ),
-    );
+    _ouvrir(ArtisanListScreen(
+      metier: metier ?? _controller.text.trim(),
+      ville: _villeChoisie,
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Sanaye3i')),
+      appBar: AppBar(
+        title: const Text('Sanaye3i'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.favorite),
+            tooltip: 'Mes favoris',
+            onPressed: () => _ouvrir(const FavorisScreen()),
+          ),
+          FutureBuilder<bool>(
+            future: _estAdmin,
+            builder: (context, snapshot) {
+              if (snapshot.data != true) return const SizedBox.shrink();
+              return IconButton(
+                icon: const Icon(Icons.add_business),
+                tooltip: 'Ajouter un artisan',
+                onPressed: () => _ouvrir(const AdminAjoutArtisanScreen()),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Se déconnecter',
+            onPressed: () => AuthService.deconnexion(),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

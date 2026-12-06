@@ -1,4 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<uses-permission android:name="android.permission.INTERNET" />
 <queries>
   <intent>
     <action android:name="android.intent.action.DIAL" />
@@ -6,7 +7,7 @@
   </intent>
 </queries> 
     <application
-        android:label="sanaye3i"
+        android:label="Sanaye3i"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
