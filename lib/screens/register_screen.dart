@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import '../widgets/identite_marque.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -53,12 +54,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Créer un compte')),
+      appBar: AppBar(title: const Text('Créer mon compte')),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
+            const Padding(
+              padding: EdgeInsets.only(bottom: 24),
+              child: IdentiteMarque(tailleLogo: 88),
+            ),
+            Text(
+              'Créez votre compte',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: const Color(0xFF0A2148),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Rejoignez Sanaye3i et trouvez facilement un professionnel.',
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: const Color(0xFF607487)),
+            ),
+            const SizedBox(height: 20),
             TextFormField(
               controller: _nom,
               decoration: _deco('Nom complet', Icons.person),

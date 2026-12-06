@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../data/artisan_repository.dart';
 import '../models/artisan.dart';
 import '../utils/phone_launcher.dart';
@@ -13,10 +14,7 @@ class ArtisanListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final morceaux = [
-      if (metier != null && metier!.isNotEmpty) metier!,
-      if (ville != null) ville!,
-    ];
+    final morceaux = [?metier, ?ville];
     final titre = morceaux.isEmpty ? 'Tous les artisans' : morceaux.join(' · ');
 
     return Scaffold(
@@ -32,22 +30,71 @@ class ArtisanListScreen extends StatelessWidget {
           }
           final artisans = snapshot.data!;
           if (artisans.isEmpty) {
-            return const Center(child: Text('Aucun artisan trouvé'));
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.manage_search,
+                      size: 72,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Aucun artisan trouvé',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Essayez une autre ville ou une autre catégorie.',
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            );
           }
           return ListView.builder(
             itemCount: artisans.length,
             itemBuilder: (context, i) {
               final a = artisans[i];
               return Card(
-                margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                margin: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
                 child: ListTile(
                   isThreeLine: true,
-                  leading: CircleAvatar(child: Text(a.nom[0])),
-                  title: Text(a.nom),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  leading: CircleAvatar(
+                    radius: 25,
+                    backgroundColor: const Color(0xFFE7F2F7),
+                    child: Text(
+                      a.nom[0].toUpperCase(),
+                      style: const TextStyle(
+                        color: Color(0xFF0A2148),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    a.nom,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${a.metier} · ${a.ville}'),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${a.metier}  ·  ${a.ville}',
+                        style: const TextStyle(color: Color(0xFF607487)),
+                      ),
+                      const SizedBox(height: 2),
                       NoteMoyenne(artisanId: a.id),
                     ],
                   ),
@@ -56,7 +103,10 @@ class ArtisanListScreen extends StatelessWidget {
                     children: [
                       BoutonFavori(artisanId: a.id),
                       IconButton(
-                        icon: const Icon(Icons.phone, color: Colors.green),
+                        icon: const Icon(
+                          Icons.call_rounded,
+                          color: Color(0xFF218565),
+                        ),
                         tooltip: 'Appeler',
                         onPressed: () => appeler(a.telephone),
                       ),
